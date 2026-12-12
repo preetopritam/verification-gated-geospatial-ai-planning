@@ -1,0 +1,5 @@
+figures/interactive/*.html linguist-generated=true
+figures/*.svg linguist-generated=true
+figures/*.png linguist-generated=true
+results/*.csv linguist-generated=true
+data/public/*.geojson linguist-generated=true
