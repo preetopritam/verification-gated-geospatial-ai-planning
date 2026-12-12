@@ -1,5 +1,5 @@
-domain,model,mean_mae,robust_k128
+domain,model,mean_external_MAE_dB,exact_robust_objective_at_K128
 Sylhet,Direct,5.1979,0.95505
 Sylhet,FSPL-residual,5.1134,0.952804
-Chattogram,Direct,5.932576999999999,0.94133
-Chattogram,FSPL-residual,5.6886746666666665,0.937714
+Chattogram,Direct,5.932577333333333,0.94133
+Chattogram,FSPL-residual,5.688674666666667,0.937714
