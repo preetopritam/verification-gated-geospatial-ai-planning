@@ -26,7 +26,7 @@ The study integrates three independent land-cover representations, terrain and i
 
 ## Figure 1 · Verification-gated research architecture
 
-![Verification-gated research architecture](figures/01_research_architecture.svg)
+![Verification-gated research architecture](figures/01_research_architecture.png)
 
 The workflow is deliberately staged:
 
