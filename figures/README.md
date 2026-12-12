@@ -1,15 +1,21 @@
 # Figures
 
-The professor-facing README uses three primary vector figures:
+Primary professor-facing figures:
 
-1. `01_research_architecture.svg` — generated with **Graphviz**.
-2. `02_external_validation_dashboard.svg` — custom **SVG vector dashboard**.
-3. `03_prediction_vs_planning.svg` — custom **SVG vector decision-analysis figure**.
+1. `01_research_architecture.svg`
+   - Graphviz-generated vector architecture.
+   - Vertical layout and large labels for GitHub readability.
 
-Interactive Plotly counterparts are in `figures/interactive/`.
+2. `02_study_geography.svg`
+   - GIS locator / transfer-design figure using GeoPandas and Natural Earth geometry.
+   - Shows city-level study geography only; no candidate/site coordinates.
+   - `02_study_geography.png` is included as a raster fallback.
+   - Interactive Plotly version: `interactive/02_study_geography_interactive.html`.
 
-The SVGs are used in the README because GitHub renders them crisply at any
-screen resolution. Plotly HTML is included for local interactive inspection.
+3. `03_external_validation_dashboard.svg`
+   - Custom vector dashboard summarizing search-space reduction and exact verification scale.
 
-The synthetic software demonstration remains a secondary figure and is not
-presented as research evidence.
+4. `04_prediction_vs_planning.svg`
+   - Custom vector figure showing the prediction-vs-decision ranking inversion.
+
+The synthetic demonstration figure remains secondary software evidence, not a research result.

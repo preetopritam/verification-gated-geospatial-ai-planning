@@ -24,15 +24,31 @@ The study integrates three independent land-cover representations, terrain and i
 
 ---
 
-## Figure 1 · Research architecture
+## Figure 1 · Verification-gated research architecture
 
 ![Verification-gated research architecture](figures/01_research_architecture.svg)
 
-The key methodological principle is simple:
+The workflow is deliberately staged:
+
+**Earth observation & GIS → exact physical reference → learned screening → exact decision verification**
 
 > **The surrogate proposes where to search; it does not certify the engineering decision.**
 
 The final authority is the exact P.1812 physical reference plus exact robust optimization.
+
+---
+
+## Figure 2 · Study geography and external transfer
+
+![Study geography](figures/02_study_geography.svg)
+
+The research uses a geographic-transfer design:
+
+- **Khulna** — model development, spatial validation, held-out candidate audit, and final refit
+- **Sylhet** — primary external validation with the frozen model specification
+- **Chattogram** — implementation-corrected external replication
+
+Only city-level locations are shown publicly. Exact candidate locations and final deployment coordinates remain private while the manuscript is unpublished.
 
 ---
 
@@ -55,9 +71,9 @@ The final authority is the exact P.1812 physical reference plus exact robust opt
 
 ---
 
-## Figure 2 · External validation
+## Figure 3 · External validation
 
-![External validation dashboard](figures/02_external_validation_dashboard.svg)
+![External validation dashboard](figures/03_external_validation_dashboard.svg)
 
 | Domain | Role | Full candidates | Verified pool | Reduction | Exact result |
 |---|---|---:|---:|---:|---|
@@ -70,13 +86,13 @@ The external physical-verification workload alone contains:
 - **Chattogram:** 1,028 × 1,803 × 3 = **5,560,452** exact P.1812 link evaluations
 - **External total:** **19,227,597** exact physical link evaluations
 
-These results are not surrogate-only scores. The reduced candidate pools are frozen first and then evaluated using the exact physical matrices and exact robust optimization.
+These are not surrogate-only results. Candidate pools are frozen first and then evaluated using the exact physical matrices and exact robust optimization.
 
 ---
 
-## Figure 3 · Prediction accuracy is not decision quality
+## Figure 4 · Prediction accuracy is not decision quality
 
-![Prediction versus planning](figures/03_prediction_vs_planning.svg)
+![Prediction versus planning](figures/04_prediction_vs_planning.svg)
 
 At the aggressive **K = 128** screen, the FSPL-residual surrogate has lower average external link-prediction error in both external domains, but the Direct surrogate produces the higher exact robust planning objective.
 
@@ -89,7 +105,7 @@ This produces the central decision-oriented observation:
 
 > **prediction accuracy ≠ site-identity recovery ≠ downstream planning quality**
 
-The objective differences are small; the result establishes a deterministic **ranking inversion**, not a claim of a large practical performance separation.
+The objective differences are small; this establishes a deterministic **ranking inversion**, not a claim of a large practical performance separation.
 
 ---
 
@@ -111,19 +127,25 @@ The frozen reference model is **ITU-R P.1812-7** at 3.5 GHz. Candidate-to-demand
 
 ### 3. Robust spatial optimization
 
-Each land-cover scenario has a source-specific maximum-coverage reference optimum. Robust planning then maximizes the worst normalized performance across scenarios under a fixed site budget.
+Each land-cover scenario has a source-specific maximum-coverage reference optimum. Robust planning maximizes the worst normalized performance across scenarios under a fixed site budget.
 
-For deployment \(S\):
+GitHub-rendered formulation:
 
-\[
-z(S)=\min_s \frac{C_s(S)}{C_s^*}
-\]
+$$
+z(S)=\min_{s \in \mathcal{S}}\frac{C_s(S)}{C_s^\star}
+$$
 
-where \(C_s(S)\) is weighted coverage under scenario \(s\), and \(C_s^*\) is the scenario-specific reference optimum.
+where:
+
+- $C_s(S)$ = weighted coverage achieved by deployment $S$ under scenario $s$
+- $C_s^\star$ = full-candidate optimum for scenario $s$
+- $z(S)$ = worst normalized scenario performance
+
+Plain-text equivalent: `z(S) = min_s [ C_s(S) / C_s* ]`.
 
 ### 4. Direct and physics-seeded ML
 
-Two frozen surrogate formulations are evaluated:
+Two frozen surrogate formulations are evaluated.
 
 **Direct ML**  
 Predict P.1812 loss directly from distance, terrain morphology, and land-cover/path features.
@@ -131,9 +153,9 @@ Predict P.1812 loss directly from distance, terrain morphology, and land-cover/p
 **FSPL-seeded residual ML**  
 Use free-space path loss as a physical seed and learn only the residual:
 
-\[
-L_{P.1812}=L_{FSPL}+\Delta L
-\]
+$$
+L_{\mathrm{P.1812}}=L_{\mathrm{FSPL}}+\Delta L
+$$
 
 Candidate IDs and absolute coordinates are not used as predictive features.
 
@@ -141,7 +163,7 @@ Candidate IDs and absolute coordinates are not used as predictive features.
 
 The model specification is developed in Khulna, audited on held-out development candidates, frozen, and then transferred to Sylhet and Chattogram without target-city fine-tuning.
 
-**Sylhet** is the primary clean external validation.
+**Sylhet** is the primary external validation.
 
 **Chattogram** is reported separately as an implementation-corrected external replication.
 
@@ -225,15 +247,15 @@ This is **not** a research result and contains no real study geography.
 
 ---
 
-## Advanced visualization assets
+## Visualization assets
 
-The three primary README figures are **vector SVGs** rather than raster screenshots.
+The README uses vector or GIS-native outputs rather than relying only on basic raster charts:
 
-- Figure 1: Graphviz research-architecture diagram
-- Figure 2: custom vector external-validation dashboard
-- Figure 3: custom vector prediction-vs-planning analysis
-
-Interactive Plotly versions of Figures 2–3 are included under [`figures/interactive/`](figures/interactive/).
+- **Figure 1:** Graphviz SVG architecture
+- **Figure 2:** GeoPandas / Natural Earth GIS locator map + Plotly interactive version
+- **Figure 3:** custom vector SVG external-validation dashboard
+- **Figure 4:** custom vector SVG prediction-vs-planning analysis
+- **Interactive versions:** [`figures/interactive/`](figures/interactive/)
 
 ---
 
@@ -259,37 +281,6 @@ The transferable capability is building **geospatial AI pipelines in which heter
 `Python` · `NumPy` · `Pandas` · `GeoPandas` · `Rasterio` · `PyProj` · `SciPy / HiGHS` · `scikit-learn` · `Plotly` · `Graphviz` · `SVG` · `Google Earth Engine` · `OpenStreetMap` · `ITU-R P.1812`
 
 Data/model references: [`docs/data_sources.md`](docs/data_sources.md)
-
----
-
-## Repository structure
-
-```text
-.
-├── README.md
-├── CONTRIBUTIONS.md
-├── CITATION.cff
-├── LICENSE
-├── pyproject.toml
-├── requirements.txt
-├── FILE_SHA256_MANIFEST.csv
-│
-├── src/vgsp/
-│   ├── geospatial_qa.py
-│   └── synthetic_demo.py
-├── tests/
-├── examples/
-├── scripts/
-│   └── build_figures.py
-├── figures/
-│   ├── 01_research_architecture.svg
-│   ├── 02_external_validation_dashboard.svg
-│   ├── 03_prediction_vs_planning.svg
-│   ├── synthetic_demo.png
-│   └── interactive/
-├── results/
-└── docs/
-```
 
 ---
 

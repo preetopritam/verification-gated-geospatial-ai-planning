@@ -34,9 +34,9 @@ For each land-cover scenario, a source-specific maximum-coverage problem provide
 
 For deployment \(S\):
 
-\[
-z(S)=\min_s \frac{C_s(S)}{C_s^*}
-\]
+$$
+z(S)=\min_{s \in \mathcal{S}}\frac{C_s(S)}{C_s^\star}
+$$
 
 where \(C_s(S)\) is weighted coverage in scenario \(s\) and \(C_s^*\) is that scenario's full-candidate optimum.
 
@@ -48,9 +48,9 @@ Two frozen surrogate formulations are evaluated.
 
 **FSPL-seeded residual ML:** use free-space path loss as a physical baseline and learn only the residual:
 
-\[
-L_{P.1812}=L_{FSPL}+\Delta L
-\]
+$$
+L_{\mathrm{P.1812}}=L_{\mathrm{FSPL}}+\Delta L
+$$
 
 No candidate IDs or absolute coordinates are used as predictive features.
 

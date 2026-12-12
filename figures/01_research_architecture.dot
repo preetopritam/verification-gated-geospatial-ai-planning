@@ -1,95 +1,120 @@
 
 digraph G {
   graph [
-    rankdir=LR,
+    rankdir=TB,
     bgcolor="white",
     pad="0.25",
-    nodesep="0.42",
-    ranksep="0.55",
+    nodesep="0.32",
+    ranksep="0.45",
     splines=ortho,
-    fontname="Helvetica"
+    fontname="Arial"
   ];
 
   node [
     shape=rect,
     style="rounded,filled",
-    fontname="Helvetica",
-    fontsize=11,
-    margin="0.18,0.10",
+    fontname="Arial",
+    fontsize=18,
+    margin="0.24,0.15",
     color="#CBD5E1",
-    penwidth=1.2
+    penwidth=1.5
   ];
 
   edge [
     color="#64748B",
-    penwidth=1.5,
-    arrowsize=0.7
+    penwidth=2.0,
+    arrowsize=0.9
   ];
 
-  subgraph cluster_data {
-    label="1  EARTH OBSERVATION & GIS";
+  TITLE [label="VERIFICATION-GATED GEOSPATIAL AI PIPELINE",
+         shape=plain, fontsize=24, fontname="Arial Bold"];
+
+  subgraph cluster_1 {
+    label="1   EARTH OBSERVATION & GIS";
     labelloc="t";
-    fontsize=12;
-    fontname="Helvetica-Bold";
-    color="#D9EAF7";
-    penwidth=1.5;
+    fontsize=20;
+    fontname="Arial Bold";
+    color="#93C5FD";
+    penwidth=2;
     style="rounded";
-    WC [label="WorldCover 2020", fillcolor="#EFF6FF"];
-    DW [label="Dynamic World 2020", fillcolor="#EFF6FF"];
-    LC [label="Copernicus LCFM 2020", fillcolor="#EFF6FF"];
-    DEM [label="FABDEM + OSM", fillcolor="#EFF6FF"];
-    H [label="Harmonization\nCRS • classes • NoData • QA", fillcolor="#DBEAFE"];
-    {WC DW LC DEM} -> H;
+
+    WC  [label="WorldCover 2020", fillcolor="#EFF6FF"];
+    DW  [label="Dynamic World 2020", fillcolor="#EFF6FF"];
+    LCF [label="Copernicus LCFM 2020", fillcolor="#EFF6FF"];
+    AUX [label="FABDEM + OpenStreetMap", fillcolor="#EFF6FF"];
+
+    QA [label="Spatial harmonization & QA\nCRS • NoData • class mapping • path geometry",
+        fillcolor="#DBEAFE", penwidth=1.8];
+
+    {rank=same; WC; DW; LCF; AUX}
+    WC -> QA;
+    DW -> QA;
+    LCF -> QA;
+    AUX -> QA;
   }
 
-  subgraph cluster_phys {
-    label="2  PHYSICAL REFERENCE";
+  subgraph cluster_2 {
+    label="2   PHYSICAL REFERENCE";
     labelloc="t";
-    fontsize=12;
-    fontname="Helvetica-Bold";
-    color="#E7D8F7";
-    penwidth=1.5;
+    fontsize=20;
+    fontname="Arial Bold";
+    color="#C4B5FD";
+    penwidth=2;
     style="rounded";
-    P [label="ITU-R P.1812-7\nterrain + clutter path loss", fillcolor="#F3E8FF"];
-    M [label="Exact multi-source\nlink matrices", fillcolor="#EDE9FE"];
-    P -> M;
+
+    P [label="ITU-R P.1812-7\n3.5 GHz • terrain + representative clutter",
+       fillcolor="#F5F3FF"];
+    E [label="Exact multi-source path-loss matrices",
+       fillcolor="#EDE9FE"];
+    REF [label="Full-candidate source optima\n+ robust reference deployment",
+         fillcolor="#EDE9FE"];
+
+    P -> E -> REF;
   }
 
-  subgraph cluster_ml {
-    label="3  LEARNED SCREENING";
+  subgraph cluster_3 {
+    label="3   LEARNED CANDIDATE SCREENING";
     labelloc="t";
-    fontsize=12;
-    fontname="Helvetica-Bold";
-    color="#D8EFE2";
-    penwidth=1.5;
+    fontsize=20;
+    fontname="Arial Bold";
+    color="#86EFAC";
+    penwidth=2;
     style="rounded";
-    D [label="Direct ML", fillcolor="#ECFDF5"];
-    R [label="FSPL-seeded\nresidual ML", fillcolor="#ECFDF5"];
-    S [label="Candidate screening\nK = 512 / 256 / 128", fillcolor="#D1FAE5"];
-    D -> S;
-    R -> S;
+
+    D [label="Direct ML\npredict P.1812 loss", fillcolor="#ECFDF5"];
+    R [label="FSPL-seeded residual ML\nlearn ΔL around FSPL", fillcolor="#ECFDF5"];
+    K [label="Frozen candidate pools\nK = 512 • 256 • 128",
+       fillcolor="#D1FAE5", penwidth=1.8];
+
+    {rank=same; D; R}
+    D -> K;
+    R -> K;
   }
 
-  subgraph cluster_dec {
-    label="4  DECISION & VERIFICATION";
+  subgraph cluster_4 {
+    label="4   EXACT DECISION VERIFICATION";
     labelloc="t";
-    fontsize=12;
-    fontname="Helvetica-Bold";
-    color="#F6E0CC";
-    penwidth=1.5;
+    fontsize=20;
+    fontname="Arial Bold";
+    color="#FDBA74";
+    penwidth=2;
     style="rounded";
-    O [label="Robust max-min\nsite planning", fillcolor="#FFF7ED"];
-    V [label="Exact P.1812\nre-evaluation", fillcolor="#FFEDD5"];
-    X [label="Exact robust MILP\nFINAL AUTHORITY", fillcolor="#FED7AA", penwidth=1.8, color="#EA580C"];
-    O -> V -> X;
+
+    V [label="Exact P.1812 re-evaluation\ninside each frozen pool",
+       fillcolor="#FFF7ED"];
+    O [label="Exact robust MILP\nfixed site budget",
+       fillcolor="#FFEDD5"];
+    X [label="FINAL ENGINEERING DECISION\ncompare against full reference",
+       fillcolor="#FED7AA", color="#EA580C", penwidth=2.2, fontname="Arial Bold"];
+
+    V -> O -> X;
   }
 
-  H -> P;
-  M -> D;
-  M -> R;
-  S -> O;
+  TITLE -> QA [style=invis];
+  QA -> P;
+  REF -> D;
+  REF -> R;
+  K -> V;
 
-  REF [label="Full-candidate\nreference optimum", shape=note, fillcolor="#F8FAFC", color="#94A3B8"];
-  M -> REF [style=dashed, color="#94A3B8"];
-  REF -> X [style=dashed, color="#94A3B8", label="  compare  ", fontname="Helvetica", fontsize=9];
+  REF -> X [style=dashed, color="#94A3B8", constraint=false];
 }
