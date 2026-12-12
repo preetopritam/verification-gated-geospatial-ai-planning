@@ -1,136 +1,310 @@
+<div align="center">
+
 # Verification-Gated Geospatial AI for Robust Wireless Site Planning
 
-**Independent research · manuscript in preparation**
+### Multi-source Earth observation · physical modeling · machine learning · robust optimization · exact verification
 
-**Researcher:** Pritam Kumar Das · GitHub: `preetopritam` · Google Scholar profile linked from the author's GitHub projects.
+**Independent research by Pritam Kumar Das · manuscript in preparation**
 
-This project studies machine-learning-assisted spatial planning under alternative land-cover representations. It combines multi-source Earth-observation data, terrain information, ITU-R P.1812 propagation modeling, surrogate learning, robust site-selection optimization, and exact downstream verification.
+[![Tests](https://github.com/preetopritam/verification-gated-geospatial-ai-planning/actions/workflows/tests.yml/badge.svg)](https://github.com/preetopritam/verification-gated-geospatial-ai-planning/actions/workflows/tests.yml)
+[![Python](https://img.shields.io/badge/Python-%E2%89%A53.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Research](https://img.shields.io/badge/research-independent-475569)](#research-depth)
 
-The central question is:
+</div>
 
-> **Can a learned surrogate reduce a large spatial search problem without allowing surrogate error to determine the final engineering decision?**
+---
 
-Models developed in Khulna were transferred to Sylhet and Chattogram without target-city fine-tuning. The public results show substantial candidate-space reduction while preserving the reference robust deployment. The experiments also contain deterministic cases where a lower link-level prediction error does **not** imply a better downstream planning objective.
+## Research question
 
-The complete unpublished research implementation is retained privately while the manuscript is in preparation. This repository provides selected results, public-safe technical documentation, tested geospatial utilities, and a synthetic end-to-end demonstration.
+**Can a learned surrogate reduce a large geospatial planning search space without allowing surrogate error to determine the final engineering decision?**
 
-## Selected results
+This project develops a verification-gated spatial decision pipeline in which machine learning is used to **screen** candidate solutions, while final deployments remain subject to a high-fidelity physical propagation model and exact robust optimization.
 
-| External domain | Role | Full candidates | Verified pool | Reduction | Reference deployment recovered |
+The study integrates three independent land-cover representations, terrain and infrastructure data, ITU-R P.1812 propagation, robust site planning, two surrogate-learning formulations, external geographic transfer, baseline comparisons, sensitivity analyses, and exact downstream verification.
+
+---
+
+## Figure 1 · Research architecture
+
+![Verification-gated research architecture](figures/01_research_architecture.svg)
+
+The key methodological principle is simple:
+
+> **The surrogate proposes where to search; it does not certify the engineering decision.**
+
+The final authority is the exact P.1812 physical reference plus exact robust optimization.
+
+---
+
+## Research depth at a glance
+
+| Dimension | Implemented evidence |
+|---|---|
+| **Geographic design** | Khulna development → Sylhet external validation → Chattogram corrected external replication |
+| **Earth observation** | ESA WorldCover 2020, Dynamic World 2020, Copernicus LCFM 2020 |
+| **Terrain / planning data** | FABDEM, OpenStreetMap-derived layers, raster/vector geometry |
+| **Physical reference** | ITU-R P.1812-7 at 3.5 GHz |
+| **ML formulations** | Direct path-loss prediction + FSPL-seeded residual learning |
+| **Spatial validation** | spatial CV, held-out candidate audit, frozen external transfer |
+| **Optimization** | source-specific maximum coverage + normalized robust max-min planning |
+| **Screening budgets** | K = 512 / 256 / 128 |
+| **Baselines** | FSPL-only screening + repeated random candidate pools |
+| **Final verification** | frozen pools → exact P.1812 → exact robust MILP |
+| **Sensitivity / audit** | objective weights, clutter height, receiver threshold, feature ablation, source-neutral candidate audit |
+| **Reproducibility** | frozen configurations, hashes, restart-safe checkpoints, pool manifests, correction chronology |
+
+---
+
+## Figure 2 · External validation
+
+![External validation dashboard](figures/02_external_validation_dashboard.svg)
+
+| Domain | Role | Full candidates | Verified pool | Reduction | Exact result |
 |---|---|---:|---:|---:|---|
-| Sylhet | Primary external validation | 1,565 | 512 | **67.3%** | Yes |
-| Chattogram | Implementation-corrected replication | 1,028 | 256 | **75.1%** | Yes |
+| **Sylhet** | Primary external validation | 1,565 | 512 | **67.3%** | reference 8-site deployment recovered |
+| **Chattogram** | Implementation-corrected external replication | 1,028 | 256 | **75.1%** | reference 8-site deployment recovered |
 
-![External candidate reduction](figures/external_candidate_reduction.png)
+The external physical-verification workload alone contains:
 
-A second result is decision-oriented rather than prediction-oriented: in both external domains, the residual surrogate achieved lower average link MAE while Direct ML produced the larger robust planning objective at the aggressive \(K=128\) screen.
+- **Sylhet:** 1,565 × 2,911 × 3 = **13,667,145** exact P.1812 link evaluations
+- **Chattogram:** 1,028 × 1,803 × 3 = **5,560,452** exact P.1812 link evaluations
+- **External total:** **19,227,597** exact physical link evaluations
 
-![Prediction vs planning discordance](figures/prediction_planning_discordance.png)
+These results are not surrogate-only scores. The reduced candidate pools are frozen first and then evaluated using the exact physical matrices and exact robust optimization.
 
-This supports the distinction:
+---
 
-**prediction accuracy ≠ site-identity recovery ≠ downstream planning quality**
+## Figure 3 · Prediction accuracy is not decision quality
 
-## Research workflow
+![Prediction versus planning](figures/03_prediction_vs_planning.svg)
 
-```mermaid
-flowchart LR
-    A[Multi-source Earth-observation layers] --> B[Spatial harmonization and QA]
-    B --> C[Physical reference model]
-    C --> D[ML surrogate]
-    D --> E[Candidate screening]
-    E --> F[Robust constrained planning]
-    F --> G[Exact physical verification]
-```
+At the aggressive **K = 128** screen, the FSPL-residual surrogate has lower average external link-prediction error in both external domains, but the Direct surrogate produces the higher exact robust planning objective.
 
-The surrogate is therefore treated as a **screening mechanism**, not as the engineering authority.
+| Domain | Better mean external MAE | Better exact robust objective |
+|---|---|---|
+| **Sylhet** | FSPL-residual | **Direct** |
+| **Chattogram** | FSPL-residual | **Direct** |
 
-The robust planning objective is dimensionless. For a selected site set \(S\),
-each land-cover scenario \(s\) contributes a weighted coverage value \(C_s(S)\),
-which is normalized by that scenario's full-candidate optimum \(C_s^*\). The
-reported robust objective is the worst normalized scenario performance:
+This produces the central decision-oriented observation:
+
+> **prediction accuracy ≠ site-identity recovery ≠ downstream planning quality**
+
+The objective differences are small; the result establishes a deterministic **ranking inversion**, not a claim of a large practical performance separation.
+
+---
+
+## Research depth
+
+### 1. Multi-source geospatial representation
+
+The propagation uncertainty study uses three operational 2020 land-cover representations:
+
+- **ESA WorldCover 2020**
+- **Dynamic World 2020** annual mean class probabilities → argmax
+- **Copernicus LCFM 2020**
+
+The products are harmonized into a common RF representation rather than treating one source as ground truth. Terrain and planning-support data include FABDEM and OpenStreetMap-derived layers.
+
+### 2. Physical propagation modeling
+
+The frozen reference model is **ITU-R P.1812-7** at 3.5 GHz. Candidate-to-demand paths include terrain and representative clutter information, producing exact multi-source path-loss matrices used for downstream verification.
+
+### 3. Robust spatial optimization
+
+Each land-cover scenario has a source-specific maximum-coverage reference optimum. Robust planning then maximizes the worst normalized performance across scenarios under a fixed site budget.
+
+For deployment \(S\):
 
 \[
-z(S)=\min_s \frac{C_s(S)}{C_s^*}.
+z(S)=\min_s \frac{C_s(S)}{C_s^*}
 \]
 
-Values closer to 1 indicate that the deployment preserves a larger fraction of
-each scenario-specific reference optimum.
+where \(C_s(S)\) is weighted coverage under scenario \(s\), and \(C_s^*\) is the scenario-specific reference optimum.
 
-## Public technical demonstration
+### 4. Direct and physics-seeded ML
 
-The repository includes a small synthetic demonstration that follows the same public architecture without reproducing the unpublished candidate-ranking method or research optimization implementation.
+Two frozen surrogate formulations are evaluated:
+
+**Direct ML**  
+Predict P.1812 loss directly from distance, terrain morphology, and land-cover/path features.
+
+**FSPL-seeded residual ML**  
+Use free-space path loss as a physical seed and learn only the residual:
+
+\[
+L_{P.1812}=L_{FSPL}+\Delta L
+\]
+
+Candidate IDs and absolute coordinates are not used as predictive features.
+
+### 5. External geographic transfer
+
+The model specification is developed in Khulna, audited on held-out development candidates, frozen, and then transferred to Sylhet and Chattogram without target-city fine-tuning.
+
+**Sylhet** is the primary clean external validation.
+
+**Chattogram** is reported separately as an implementation-corrected external replication.
+
+### 6. Verification-gated screening
+
+Learned screening is evaluated at K = 512, 256, and 128. FSPL-only and repeated random candidate pools provide non-ML baselines.
+
+Every reduced candidate pool is ultimately judged by the **exact physical reference and exact robust planning objective**.
+
+For a more detailed implementation summary, see [`docs/research_depth.md`](docs/research_depth.md).
+
+---
+
+## Robustness and scientific audit
+
+The private research archive contains completed analyses beyond the headline experiment:
+
+| Audit | Scientific purpose |
+|---|---|
+| **Objective-weight sensitivity** | tests whether planning priorities alter objective and site identity |
+| **Clutter-height sensitivity** | tests dependence on representative physical-environment assumptions |
+| **Receiver-threshold sensitivity** | tests dependence on the coverage decision threshold |
+| **Feature ablation** | separates FSPL, terrain, and land-cover feature value |
+| **Source-neutral candidate audit** | tests whether candidate construction biases the robust solution |
+| **Random baseline** | tests whether reduced-pool performance exceeds chance screening |
+| **FSPL baseline** | tests whether a physics-only ranking is sufficient |
+| **Surrogate-anchor audit** | bounds the role of the intermediate screening heuristic |
+| **Correction chronology** | preserves an auditable record of the Chattogram CRS/unit correction |
+
+A recurring result is that a robust objective can remain strong even when the **identity of selected sites changes substantially**. Objective quality and deployment identity are therefore reported separately.
+
+---
+
+## Chattogram correction status
+
+Chattogram is **not** described as an untouched prospective validation.
+
+A CRS/unit error was identified in surrogate feature engineering after the initial analysis. The corrected workflow:
+
+- restored path geometry to projected metric coordinates;
+- left the exact P.1812 physical matrix unchanged;
+- did not retune the frozen ML model or hyperparameters;
+- froze corrected screening pools before corrected exact verification.
+
+For transparency, the domain is reported as an **implementation-corrected external replication**.
+
+---
+
+## Public executable demonstration
+
+The complete manuscript-oriented implementation and exact study matrices remain private while the manuscript is unpublished.
+
+The repository nevertheless contains a deterministic synthetic workflow demonstrating the public architecture:
+
+**synthetic physical reference → ML surrogate → candidate screening → exact reduced-pool optimization → reference verification**
 
 ```bash
+git clone https://github.com/preetopritam/verification-gated-geospatial-ai-planning.git
+cd verification-gated-geospatial-ai-planning
+
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
+
 pip install -e .[dev]
 python -m vgsp.synthetic_demo
 pytest -q
 ```
 
-The demo generates an artificial spatial problem, fits a standard gradient-boosting surrogate, screens the candidate set, solves a small exact robust selection problem, and verifies the reduced solution against the synthetic reference.
+The automated suite currently contains **6 passing tests** covering the synthetic verification path and geospatial QA functions.
 
-![Synthetic demonstration](figures/synthetic_demo.png)
+<details>
+<summary><b>Show the synthetic software-demonstration figure</b></summary>
 
-> The synthetic figure is **not** a research result and uses no real study geography.
+<br>
 
-## Technical scope demonstrated
+![Synthetic software demonstration](figures/synthetic_demo.png)
 
-- **Earth observation / GIS:** ESA WorldCover, Dynamic World, LCFM/Copernicus, FABDEM, OpenStreetMap-derived layers
-- **Geospatial engineering:** raster/vector integration, CRS transformation, categorical harmonization, NoData QA, metric path geometry
-- **Machine learning:** direct and physics-seeded residual surrogates, spatial validation, held-out audit, external geographic transfer
-- **Decision support:** robust constrained planning across alternative environmental representations
-- **Verification:** exact P.1812 evaluation and exact downstream optimization of frozen candidate pools
-- **Reproducibility:** frozen configurations, artifact hashes, restart-safe checkpoints, and explicit correction records
+This is **not** a research result and contains no real study geography.
 
-## External-validation status
+</details>
 
-**Sylhet** is the primary external validation domain.
+---
 
-**Chattogram** is reported separately as an **implementation-corrected external replication**. A CRS/unit error in surrogate feature engineering was identified after initial analysis; the feature engine was corrected without retraining or changing the frozen ML specification, corrected screening pools were frozen, and final evaluation was performed against the unchanged exact physical reference.
+## Advanced visualization assets
 
-This distinction is retained deliberately rather than presenting Chattogram as an untouched prospective test.
+The three primary README figures are **vector SVGs** rather than raster screenshots.
 
-## Environmental / agricultural relevance
+- Figure 1: Graphviz research-architecture diagram
+- Figure 2: custom vector external-validation dashboard
+- Figure 3: custom vector prediction-vs-planning analysis
 
-Although the application studied here is wireless planning, the transferable methods are geospatial: multi-source Earth-observation harmonization, geographic model transfer, uncertainty-aware optimization, and verification of model-assisted decisions. These are directly applicable to environmental monitoring, risk mapping, sensing-network placement, and spatial management decision support.
+Interactive Plotly versions of Figures 2–3 are included under [`figures/interactive/`](figures/interactive/).
 
-The repository does **not** claim completed hydrologic calibration, UAV field campaigns, IoT deployment, or web-dashboard development.
+---
+
+## Transferable spatial decision-support methods
+
+The application studied here is wireless planning, but the research architecture is broader:
+
+| This project | Transferable analogue |
+|---|---|
+| alternative land-cover representations | alternative satellite / environmental representations |
+| physical propagation model | process / numerical / environmental model |
+| candidate sites | sensors, interventions, assets, sampling locations |
+| robust site planning | uncertainty-aware spatial prioritization |
+| surrogate screening | computational acceleration |
+| exact verification | high-fidelity validation before action |
+
+The transferable capability is building **geospatial AI pipelines in which heterogeneous spatial data, predictive models, and optimization must produce defensible decisions under uncertainty**.
+
+---
+
+## Technical stack
+
+`Python` · `NumPy` · `Pandas` · `GeoPandas` · `Rasterio` · `PyProj` · `SciPy / HiGHS` · `scikit-learn` · `Plotly` · `Graphviz` · `SVG` · `Google Earth Engine` · `OpenStreetMap` · `ITU-R P.1812`
+
+Data/model references: [`docs/data_sources.md`](docs/data_sources.md)
+
+---
 
 ## Repository structure
 
 ```text
 .
 ├── README.md
+├── CONTRIBUTIONS.md
 ├── CITATION.cff
 ├── LICENSE
 ├── pyproject.toml
 ├── requirements.txt
+├── FILE_SHA256_MANIFEST.csv
+│
 ├── src/vgsp/
 │   ├── geospatial_qa.py
 │   └── synthetic_demo.py
-├── examples/
 ├── tests/
+├── examples/
+├── scripts/
+│   └── build_figures.py
 ├── figures/
+│   ├── 01_research_architecture.svg
+│   ├── 02_external_validation_dashboard.svg
+│   ├── 03_prediction_vs_planning.svg
+│   ├── synthetic_demo.png
+│   └── interactive/
 ├── results/
 └── docs/
 ```
 
-## Availability
+---
 
-The full experimental notebooks, multi-million-link physical matrices, fitted model binaries, exact candidate identities, and unpublished ranking/solver implementation remain in a private reproducibility archive pending manuscript release.
+## Publication status
 
-Selected technical material can be shared privately with prospective research supervisors where appropriate.
+**Manuscript in preparation.**
 
-## Authorship and contribution
+The public repository intentionally withholds the full experimental notebooks, multi-million-link exact matrices, fitted research models, exact candidate identities, and unpublished screening/solver implementation.
 
-This repository presents the independent research of **Pritam Kumar Das**.
-The public repository was prepared from the author's private experimental
-archive and contains selected results plus a publication-safe demonstration.
-The complete manuscript-oriented implementation remains private while the work
-is in preparation.
+Those materials remain in a private reproducibility archive pending manuscript release and applicable journal/data-license requirements.
 
-Author profiles:
-- GitHub: `preetopritam`
-- Google Scholar: author profile ID `nZ0Ys7EAAAAJ`
+---
+
+## Researcher
+
+**Pritam Kumar Das**
+
+[GitHub](https://github.com/preetopritam) · [Google Scholar](https://scholar.google.com/citations?hl=en&user=nZ0Ys7EAAAAJ)

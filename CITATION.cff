@@ -5,13 +5,16 @@ type: software
 authors:
   - family-names: "Das"
     given-names: "Pritam Kumar"
-version: 0.1.1
+version: 0.2.0
 date-released: 2026-12-12
+repository-code: "https://github.com/preetopritam/verification-gated-geospatial-ai-planning"
+url: "https://github.com/preetopritam/verification-gated-geospatial-ai-planning"
 keywords:
   - geospatial AI
   - remote sensing
   - Earth observation
   - machine learning
   - robust optimization
-  - decision support
+  - spatial decision support
+  - surrogate modeling
   - wireless planning

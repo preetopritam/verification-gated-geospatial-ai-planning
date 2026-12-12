@@ -1,0 +1,9 @@
+layer,implemented,evidence
+Geospatial / EO,"WorldCover 2020, Dynamic World 2020, Copernicus LCFM 2020, FABDEM, OSM","Raster/vector harmonization, CRS QA, categorical remapping, NoData handling"
+Physical modeling,ITU-R P.1812-7 at 3.5 GHz,Terrain/clutter-aware link matrices used as the engineering reference
+Optimization,Source-specific maximum coverage + normalized robust max-min planning,Exact MILP authority for final deployment decisions
+Machine learning,Direct and FSPL-seeded residual gradient-boosting surrogates,"Spatial CV, held-out audit, frozen geographic transfer"
+Screening,K = 512 / 256 / 128 candidate pools,Learned screening compared with FSPL-only and random baselines
+Verification,Exact P.1812 + exact robust optimization on frozen pools,"Objective recovery, source ratios and deployment overlap"
+Sensitivity / audit,"Objective weighting, clutter height, receiver threshold, feature ablation",Separates objective stability from site-identity stability
+Reproducibility,"Frozen configs, hashes, restart-safe checkpoints, correction chronology",Auditable experiment lineage

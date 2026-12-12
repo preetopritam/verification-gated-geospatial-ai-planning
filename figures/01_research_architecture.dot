@@ -1,0 +1,95 @@
+
+digraph G {
+  graph [
+    rankdir=LR,
+    bgcolor="white",
+    pad="0.25",
+    nodesep="0.42",
+    ranksep="0.55",
+    splines=ortho,
+    fontname="Helvetica"
+  ];
+
+  node [
+    shape=rect,
+    style="rounded,filled",
+    fontname="Helvetica",
+    fontsize=11,
+    margin="0.18,0.10",
+    color="#CBD5E1",
+    penwidth=1.2
+  ];
+
+  edge [
+    color="#64748B",
+    penwidth=1.5,
+    arrowsize=0.7
+  ];
+
+  subgraph cluster_data {
+    label="1  EARTH OBSERVATION & GIS";
+    labelloc="t";
+    fontsize=12;
+    fontname="Helvetica-Bold";
+    color="#D9EAF7";
+    penwidth=1.5;
+    style="rounded";
+    WC [label="WorldCover 2020", fillcolor="#EFF6FF"];
+    DW [label="Dynamic World 2020", fillcolor="#EFF6FF"];
+    LC [label="Copernicus LCFM 2020", fillcolor="#EFF6FF"];
+    DEM [label="FABDEM + OSM", fillcolor="#EFF6FF"];
+    H [label="Harmonization\nCRS • classes • NoData • QA", fillcolor="#DBEAFE"];
+    {WC DW LC DEM} -> H;
+  }
+
+  subgraph cluster_phys {
+    label="2  PHYSICAL REFERENCE";
+    labelloc="t";
+    fontsize=12;
+    fontname="Helvetica-Bold";
+    color="#E7D8F7";
+    penwidth=1.5;
+    style="rounded";
+    P [label="ITU-R P.1812-7\nterrain + clutter path loss", fillcolor="#F3E8FF"];
+    M [label="Exact multi-source\nlink matrices", fillcolor="#EDE9FE"];
+    P -> M;
+  }
+
+  subgraph cluster_ml {
+    label="3  LEARNED SCREENING";
+    labelloc="t";
+    fontsize=12;
+    fontname="Helvetica-Bold";
+    color="#D8EFE2";
+    penwidth=1.5;
+    style="rounded";
+    D [label="Direct ML", fillcolor="#ECFDF5"];
+    R [label="FSPL-seeded\nresidual ML", fillcolor="#ECFDF5"];
+    S [label="Candidate screening\nK = 512 / 256 / 128", fillcolor="#D1FAE5"];
+    D -> S;
+    R -> S;
+  }
+
+  subgraph cluster_dec {
+    label="4  DECISION & VERIFICATION";
+    labelloc="t";
+    fontsize=12;
+    fontname="Helvetica-Bold";
+    color="#F6E0CC";
+    penwidth=1.5;
+    style="rounded";
+    O [label="Robust max-min\nsite planning", fillcolor="#FFF7ED"];
+    V [label="Exact P.1812\nre-evaluation", fillcolor="#FFEDD5"];
+    X [label="Exact robust MILP\nFINAL AUTHORITY", fillcolor="#FED7AA", penwidth=1.8, color="#EA580C"];
+    O -> V -> X;
+  }
+
+  H -> P;
+  M -> D;
+  M -> R;
+  S -> O;
+
+  REF [label="Full-candidate\nreference optimum", shape=note, fillcolor="#F8FAFC", color="#94A3B8"];
+  M -> REF [style=dashed, color="#94A3B8"];
+  REF -> X [style=dashed, color="#94A3B8", label="  compare  ", fontname="Helvetica", fontsize=9];
+}

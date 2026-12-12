@@ -1,0 +1,4 @@
+domain,role,candidates,demands,land_cover_scenarios,external_exact_links,status
+Khulna,development + source-neutral audit/refit,318 + 203 audit,2918,3,,model development
+Sylhet,primary external validation,1565,2911,3,13667145,frozen-model external evaluation
+Chattogram,implementation-corrected external replication,1028,1803,3,5560452,corrected external replication

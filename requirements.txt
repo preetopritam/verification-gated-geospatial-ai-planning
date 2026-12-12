@@ -7,3 +7,5 @@ scipy==1.17.0
 scikit-learn==1.8.0
 matplotlib==3.10.8
 pytest==8.4.2
+plotly==6.5.2
+svgwrite==1.4.3

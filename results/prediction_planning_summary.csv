@@ -1,0 +1,5 @@
+domain,model,mean_mae,robust_k128
+Sylhet,Direct,5.1979,0.95505
+Sylhet,FSPL-residual,5.1134,0.952804
+Chattogram,Direct,5.932576999999999,0.94133
+Chattogram,FSPL-residual,5.6886746666666665,0.937714
