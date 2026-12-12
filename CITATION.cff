@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use or discuss this repository, please cite this repository and the associated manuscript when available."
+title: "Verification-Gated Geospatial AI for Robust Wireless Site Planning"
+type: software
+authors:
+  - family-names: "Das"
+    given-names: "Pritam Kumar"
+version: 0.1.1
+date-released: 2026-12-12
+keywords:
+  - geospatial AI
+  - remote sensing
+  - Earth observation
+  - machine learning
+  - robust optimization
+  - decision support
+  - wireless planning
